@@ -11,20 +11,27 @@
 
 #include "PrimaryGeneratorAction.hh"
 
+#include "RunAction.hh"
+
 #include "G4Box.hh"
 #include "G4LogicalVolume.hh"
 #include "G4LogicalVolumeStore.hh"
 #include "G4GeneralParticleSource.hh"
 #include "G4ParticleTable.hh"
+#include "G4PrimaryParticle.hh"
+#include "G4PrimaryVertex.hh"
 #include "G4SystemOfUnits.hh"
 #include "Randomize.hh"
+
+#include <fstream>
 
 namespace NeutronColl
 {
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
-PrimaryGeneratorAction::PrimaryGeneratorAction()
+PrimaryGeneratorAction::PrimaryGeneratorAction(RunAction* runAction)
+  : fRunAction(runAction)
 {
   //G4int n_particle = 1;
   fGeneralParticleSource = new G4GeneralParticleSource();
@@ -74,14 +81,49 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* event)
     G4Exception("PrimaryGeneratorAction::GeneratePrimaries()", "MyCode0002", JustWarning, msg);
   }
 
-  G4double size = 0.8;
-  G4double x0 = size * envSizeXY * (G4UniformRand() - 0.5);
-  G4double y0 = size * envSizeXY * (G4UniformRand() - 0.5);
-  G4double z0 = -0.5 * envSizeZ;
+  //
+  // Position of DTG relative to NOvA detector
+  //
+  G4double nova_x = 215. * cm;  
+  G4double nova_y = -143. * cm;
+  G4double nova_z = 830. * cm;
+
+  G4double dtg_radius = 60 * cm;
+  G4double dtg_length = 76.2 * cm;
+
+  G4double x0 = nova_x - dtg_length * (G4UniformRand() - 0.5); // 215 + 76.2/2 = 254.1
+  G4double y0 = nova_y - dtg_radius * (G4UniformRand() - 0.5); // -143 
+  G4double z0 = nova_z - dtg_radius * (G4UniformRand() - 0.5); // 830
 
   fGeneralParticleSource->SetParticlePosition(G4ThreeVector(x0, y0, z0));
 
   fGeneralParticleSource->GeneratePrimaryVertex(event);
+
+  const std::string csvFileName = fRunAction ? fRunAction->GetPrimaryCsvFileName()
+                                           : "/Users/tcontrer/Development/NeutronGenerator/NeutronCollimator/primary_particles.csv";
+  std::ofstream csvFile(csvFileName, std::ios::app);
+  if (csvFile.is_open()) {
+    for (G4int i = 0; i < event->GetNumberOfPrimaryVertex(); ++i) {
+      const G4PrimaryVertex* vertex = event->GetPrimaryVertex(i);
+      if (!vertex) continue;
+
+      const G4ThreeVector vertexPosition = vertex->GetPosition();
+      for (G4int j = 0; j < vertex->GetNumberOfParticle(); ++j) {
+        const G4PrimaryParticle* primary = vertex->GetPrimary(j);
+        if (!primary) continue;
+
+        const G4ParticleDefinition* particleDefinition = primary->GetParticleDefinition();
+        const G4ThreeVector momentum = primary->GetMomentum();
+
+        csvFile << event->GetEventID() << ","
+                << (particleDefinition ? particleDefinition->GetParticleName() : "unknown") << ","
+                << vertexPosition.x() / cm << "," << vertexPosition.y() / cm << "," << vertexPosition.z() / cm << ","
+                << momentum.x() / (MeV / CLHEP::c_light) << "," << momentum.y() / (MeV / CLHEP::c_light) << "," << momentum.z() / (MeV / CLHEP::c_light) << ","
+                << primary->GetKineticEnergy() / MeV << "\n";
+      }
+    }
+    csvFile.close();
+  }
 }
 
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......

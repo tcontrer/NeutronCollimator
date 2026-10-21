@@ -8,6 +8,31 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
+from produce_textgen import calcSetYield, calcPulseWidth
+
+def GetConfigInfo(nneutrons, voltage, current, rate, dutyfactor):
+    """
+    Prints a string containing the configuration information for the simulation.
+    Args:
+        nneutrons (int): Number of neutrons to produce.
+        voltage (float): Voltage in volts.
+        current (float): Current in amperes.
+        rate (float): Pulse rate in Hz.
+        dutyfactor (float): Duty factor as a percentage.
+    """
+
+    setYield = calcSetYield(voltage, current)
+    pulseWidth = calcPulseWidth(rate, dutyfactor)
+    nPerPulse = pulseWidth * setYield
+
+    print('A pulse rate of %d, duty factor of %d%%, voltage of %d kV, and current of %d uA'
+          %(rate, dutyfactor, voltage, current))
+    print('Gives a pulse width of %.1f us, total yield of %.2e n/s, and %.0f +-%.2f neutrons per pulse'
+          %(pulseWidth*1e6, setYield, nPerPulse, nPerPulse*0.25))
+    print('To produce %i neutrons requires ~%i pulses'
+          %(nneutrons, round(nneutrons/nPerPulse)))
+    
+    return
 
 def sort_textgen_output(input_file, output_file):
     """
@@ -43,6 +68,7 @@ def sort_textgen_output(input_file, output_file):
     # Sort the events by event ID
     sorted_event_ids = sorted(events.keys())
     print(f"Num of particles: {numparticles}")
+    print(f"Num of events: {len(sorted_event_ids)}")
 
     # Write the sorted data to the output file
     with open(output_file, 'w') as f:
@@ -51,6 +77,23 @@ def sort_textgen_output(input_file, output_file):
             f.write(f"{event_id} {len(particles)}\n")
             for particle in particles:
                 f.write(" ".join(particle) + "\n")
+
+def CombinePulses(input_file, output_file, voltage, current, rate, dutyfactor):
+    """
+    Combines multiple pulses into a single output file for the NOvA TextGen simulation.
+    Args:
+        input_file (str): Path to the input text file containing event data.
+        output_file (str): Path to the output text file where combined data will be written.
+        voltage (float): Voltage in volts.
+        current (float): Current in amperes.
+        rate (float): Pulse rate in Hz.
+        dutyfactor (float): Duty factor as a percentage.
+    """
+
+    with open(input_file, 'r') as f:
+        lines = f.readlines()
+
+
 
 def plot_event_distribution(input_file):
     """

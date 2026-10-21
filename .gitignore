@@ -1,3 +1,6 @@
 # Ignore build directories
 /build/
 .vscode/
+*.txt
+*.png
+/plots*

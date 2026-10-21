@@ -59,11 +59,23 @@ void RunAction::BeginOfRunAction(const G4Run*)
   G4AccumulableManager* accumulableManager = G4AccumulableManager::Instance();
   accumulableManager->Reset();
 
-  // Check if file exists and if so, delete it and create a new one
+  // Check if output files exist and if so, delete them and create new ones
   std::ifstream infile(fOutputFileName);
   if (infile.good()) {
     infile.close();
     std::remove(fOutputFileName.c_str());
+  }
+
+  std::ifstream csvInfile(fPrimaryCsvFileName);
+  if (csvInfile.good()) {
+    csvInfile.close();
+    std::remove(fPrimaryCsvFileName.c_str());
+  }
+
+  std::ofstream primaryCsv(fPrimaryCsvFileName, std::ios::out | std::ios::trunc);
+  if (primaryCsv.is_open()) {
+    primaryCsv << "event_id,particle_name,x_cm,y_cm,z_cm,px_MeV_c,py_MeV_c,pz_MeV_c,kinetic_energy_MeV\n";
+    primaryCsv.close();
   }
 }
 

@@ -26,10 +26,12 @@ namespace NeutronColl
 /// The default kinematic is a 6 MeV gamma, randomly distribued
 /// in front of the phantom across 80% of the (X,Y) phantom size.
 
+class RunAction;
+
 class PrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
 {
   public:
-    PrimaryGeneratorAction();
+    PrimaryGeneratorAction(RunAction* runAction = nullptr);
     ~PrimaryGeneratorAction() override;
 
     // method from the base class
@@ -39,6 +41,7 @@ class PrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction
     const G4GeneralParticleSource* GetGeneralParticleSource() const { return fGeneralParticleSource; }
 
   private:
+    RunAction* fRunAction = nullptr;
     G4GeneralParticleSource* fGeneralParticleSource = nullptr;  // pointer a to G4 particle source class
     G4Box* fEnvelopeBox = nullptr;
 };

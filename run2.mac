@@ -17,20 +17,24 @@
 #
 # Make the source produce isotropically
 # and at the given x y z position
-/gps/ang/type iso
-/gps/position 0 0 1 cm
+#/gps/ang/type iso
+/gps/position 254.1 -142 830 cm
 #
 /run/printProgress 1000
 #
 # Define energy as guassian around ~14 MeV
 #/gps/ene/type Gauss
-/gps/ene/type Lin
-/gps/ene/min 13.33 MeV
-/gps/ene/max 14.8 MeV
+#/gps/ene/type Lin
+#/gps/ene/min 13.33 MeV
+#/gps/ene/max 14.8 MeV
 #
 # Angular distribution based on P385 data
-/gps/ang/type User
-/gps/hist/type biast # theta distribution
-/control/execute fluxdata_p385.dat
+/control/execute ../p385_theta.mac
 #
-/run/beamOn 10000
+#
+# Set number of neutrons per pulse
+# DTG yield(60 kV, 20 uA, 4750 Hz, 5% df) = 104
+/gps/number 104
+#
+# Run a number of pulses
+/run/beamOn 1000

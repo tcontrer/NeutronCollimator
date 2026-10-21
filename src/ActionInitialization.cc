@@ -30,9 +30,8 @@ void ActionInitialization::BuildForMaster() const
 
 void ActionInitialization::Build() const
 {
-  SetUserAction(new PrimaryGeneratorAction);
-
   auto runAction = new RunAction;
+  SetUserAction(new PrimaryGeneratorAction(runAction));
   SetUserAction(runAction);
 
   auto eventAction = new EventAction(runAction);

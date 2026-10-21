@@ -35,7 +35,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
 
   // Envelope parameters
   //
-  G4double env_sizeXY = 5 * m, env_sizeZ = 5 * m;
+  G4double env_sizeXY = 20 * m, env_sizeZ = 20 * m;
   G4Material* env_mat = nist->FindOrBuildMaterial("G4_AIR");
 
   // Option to switch on/off checking of volumes overlaps
@@ -43,10 +43,17 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   G4bool checkOverlaps = true;
 
   //
+  // Position of DTG relative to NOvA detector
+  //
+  G4double nova_x = 215. * cm;  
+  G4double nova_y = -143. * cm;
+  G4double nova_z = 830. * cm;
+
+  //
   // World
   //
-  G4double world_sizeXY = 1.2 * env_sizeXY;
-  G4double world_sizeZ = 1.2 * env_sizeZ;
+  G4double world_sizeXY = 1.2 * env_sizeXY + std::abs(nova_x)*2 + std::abs(nova_y)*2 + 1.0 * m;  // Add some extra space to the world size
+  G4double world_sizeZ = 1.2 * env_sizeZ + std::abs(nova_z)*2 + 1.0 * m;  // Add some extra space to the world size
   G4Material* world_mat = nist->FindOrBuildMaterial("G4_AIR");
 
   auto solidWorld =
@@ -58,7 +65,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
                                         "World");  // its name
 
   auto physWorld = new G4PVPlacement(nullptr,  // no rotation
-                                     G4ThreeVector(),  // at (0,0,0)
+                                     G4ThreeVector(), 
                                      logicWorld,  // its logical volume
                                      "World",  // its name
                                      nullptr,  // its mother  volume
@@ -77,7 +84,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
                                       "Envelope");  // its name
 
   new G4PVPlacement(nullptr,  // no rotation
-                    G4ThreeVector(),  // at (0,0,0)
+                    G4ThreeVector(nova_x, nova_y, nova_z), 
                     logicEnv,  // its logical volume
                     "Envelope",  // its name
                     logicWorld,  // its mother  volume
@@ -85,81 +92,94 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
                     0,  // copy number
                     checkOverlaps);  // overlaps checking
 
-  //
-  // Collimator hole
-  //
-  G4double collimator_length = 76.2 * cm;  
-  G4double hole_width = 5.0 * cm; 
-  G4double hole_height = 3.5 * cm;
-  G4double hole_depth = collimator_length + 0.1 * cm;  // Slightly larger than the actual hole width to ensure proper subtraction
-  auto solidHole = new G4Box("Hole", hole_width / 2, hole_height / 2, hole_depth / 2);
+  //Create a Rotation Matrix for placing the collimator and NOvA detector
+  G4RotationMatrix* Rotation = new G4RotationMatrix();
+  Rotation->rotateX(0*deg);
+  Rotation->rotateY(90*deg);
+  Rotation->rotateZ(0*deg);
 
+  G4double collimator_length = 142.24 * cm;  // Length of the collimator
 
   //
-  // Tapered concrete cylinder with a rectangular hole
+  // Tapered concrete hollow cylinder
   //
-  /*G4Material* taperedCylinder_mat = nist->FindOrBuildMaterial("G4_POLYETHYLENE");
-  G4double taperedCylinder_radius1 = 100. *cm; //21.0/2. * cm;
-  G4double taperedCylinder_radius2 = 10.0/2. * cm;
-  G4double taperedCylinder_height = collimator_length;  // Same as the collimator length
-  auto solidTaperedCylinder = new G4Cons("TaperedCylinder",
-                                          0, taperedCylinder_radius1,   // Rmin1, Rmax1 (bottom, -z end)
-                                          0, taperedCylinder_radius2,   // Rmin2, Rmax2 (top, +z end)
-                                          taperedCylinder_height / 2,
-                                          0, 360 * deg);
+  G4Material* concrete_mat = nist->FindOrBuildMaterial("G4_CONCRETE");
+  G4double small_inner_radius = 12.7/2. * cm;
+  G4double small_outer_radius = 15.24/2. * cm;
+  G4double large_inner_radius = 21.5/2. * cm;
+  G4double large_outer_radius = 32.0/2. * cm;
+  G4double cylinder_height = collimator_length;
+  auto solidCylinder = new G4Cons("TaperedCylinder", 
+                                  small_inner_radius, small_outer_radius, 
+                                  large_inner_radius, large_outer_radius, 
+                                  cylinder_height / 2, 0 * deg, 360 * deg);
+  auto logicCylinder = new G4LogicalVolume(solidCylinder, concrete_mat, "TaperedCylinder");
+  G4ThreeVector positionCylinder(cylinder_height / 2 + 1.0 * cm, 0, 0); 
+  G4RotationMatrix* RotationCyl = new G4RotationMatrix();
+  RotationCyl->rotateX(0*deg);
+  RotationCyl->rotateY(-90*deg);
+  RotationCyl->rotateZ(0*deg);
+  new G4PVPlacement(RotationCyl, positionCylinder, logicCylinder, "TaperedCylinder", logicEnv, false, 0, checkOverlaps);
 
 
-  // Combine the tapered cylinder and the hole using a subtraction solid
-  G4SubtractionSolid* taperedCylinderWithHole = new G4SubtractionSolid("TaperedCylinderWithHole", solidTaperedCylinder, solidHole);
-  auto logicTaperedCylinderWithHole = new G4LogicalVolume(taperedCylinderWithHole, taperedCylinder_mat, "TaperedCylinderWithHole");
-  G4ThreeVector positionTaperedCylinder(0, 0, 0);  
-  new G4PVPlacement(nullptr, positionTaperedCylinder, logicTaperedCylinderWithHole, "TaperedCylinderWithHole", logicEnv, false, 0, checkOverlaps);
 
-  // Edit visualization attributes for the tapered cylinder
-  G4VisAttributes* taperedCylinderVisAttr = new G4VisAttributes(G4Colour(0.5, 0.5, 0.5));  // Gray color
-  taperedCylinderVisAttr->SetVisibility(true);
-  logicTaperedCylinderWithHole->SetVisAttributes(taperedCylinderVisAttr);
-  */
+  ////
+  // Poly Shielding as a Rectangle with a rectangular hole
+  ////
+  G4Material* poly_mat = nist->FindOrBuildMaterial("G4_POLYETHYLENE");
+  G4double poly_width = 72.64 * cm;
+  G4double poly_height = 48.26 * cm;
+  G4double poly_depth = 76.2 * cm;  
+  auto solidPoly = new G4Box("Poly", poly_width / 2, poly_height / 2, poly_depth / 2);
 
   //
-  // Rectangle with a rectangular hole
+  // Tapered Collimator hole
   //
-  
-  G4Material* collimator_mat = nist->FindOrBuildMaterial("G4_POLYETHYLENE");
-  G4double collimator_width = 60. *cm;
-  G4double collimator_height = 60 * cm;
-  G4double collimator_depth = collimator_length;  // Same as the collimator length
-  auto solidCollimator = new G4Box("Collimator", collimator_width / 2, collimator_height / 2, collimator_depth / 2);
+  // Hole: span the full poly depth, following the cone's actual taper
+  auto coneR = [&](G4double s) {   // cone outer radius at distance s from its small end
+    return s * (large_outer_radius - small_outer_radius) / collimator_length + small_outer_radius;
+  };
+  G4double ext       = 0.1 * cm;   // hole sticks out past each poly face (avoids coincident surfaces)
+  G4double clearance = 0.05 * cm;  // gap between cone and hole wall
+  G4double r_front   = coneR(0) + clearance;
+  G4double r_back    = coneR(poly_depth) + clearance;
+  G4double hole_depth = poly_depth + 2 * ext;
 
-  // Combine the collimator and the hole using a subtraction solid
-  G4SubtractionSolid* collimatorWithHole = new G4SubtractionSolid("CollimatorWithHole", solidCollimator, solidHole);
-  auto logicCollimatorWithHole = new G4LogicalVolume(collimatorWithHole, collimator_mat, "CollimatorWithHole");
-  G4ThreeVector positionCollimator(0, 0, 0);  
-  new G4PVPlacement(nullptr, positionCollimator, logicCollimatorWithHole, "CollimatorWithHole", logicEnv, false, 0, checkOverlaps);
+  auto solidTaperedHole = new G4Trd("TaperedHole",
+                                    r_front, r_back,   // half-x at -z and +z ends
+                                    r_front, r_back,   // half-y at -z and +z ends
+                                    hole_depth / 2);
 
-  // Edit visualization attributes for the collimator
-  G4VisAttributes* collimatorVisAttr = new G4VisAttributes(G4Colour(0.5, 0.5, 0.5));  // Gray color
-  collimatorVisAttr->SetVisibility(true);
-  logicCollimatorWithHole->SetVisAttributes(collimatorVisAttr);
+  // Combine the poly and the hole using a subtraction solid
+  G4SubtractionSolid* polyWithHole = new G4SubtractionSolid("PolyWithHole", solidPoly, solidTaperedHole);
+  auto logicPolyWithHole = new G4LogicalVolume(polyWithHole, poly_mat, "PolyWithHole");
+  G4ThreeVector positionPoly(poly_depth/2 + 1.0*cm, 0, 0); 
+  new G4PVPlacement(RotationCyl, positionPoly, logicPolyWithHole, "PolyWithHole", logicEnv, false, 0, checkOverlaps);
+
+  // Edit visualization attributes for the poly
+  G4VisAttributes* polycollimatorVisAttr = new G4VisAttributes(G4Colour(1.0, 0.0, 1.0));  // Pink color
+  polycollimatorVisAttr->SetVisibility(true);
+  logicPolyWithHole->SetVisAttributes(polycollimatorVisAttr);
     
 
   //
   // Create a wall representing NOvA
   //
   G4Material* nova_mat = nist->FindOrBuildMaterial("G4_POLYVINYL_CHLORIDE"); // PVC material for the nova
-  G4double nova_distance_from_small_end = 1.0 * cm;
   G4double nova_thickness = 10. * cm;  // Thickness of the nova
-  G4double nova_z_position = (collimator_length / 2) + nova_distance_from_small_end + nova_thickness / 2;  // Position of the nova along the z-axis
+  //G4double nova_z_position = (collimator_length / 2) + nova_distance_from_small_end + nova_thickness / 2;  // Position of the nova along the z-axis
   G4double nova_sizeXY = 500.0 * cm;  // Size of the nova
   auto solidnova = new G4Box("Nova", nova_sizeXY / 2, nova_sizeXY / 2, nova_thickness / 2);  // Thin nova
   auto logicnova = new G4LogicalVolume(solidnova, nova_mat, "Nova");
-  G4ThreeVector positionnova(0, 0, nova_z_position);
-  new G4PVPlacement(nullptr, positionnova, logicnova, "Nova", logicEnv, false, 0, checkOverlaps);
+  G4ThreeVector positionnova(-nova_thickness / 2, 0, 0);
+  new G4PVPlacement(Rotation, positionnova, logicnova, "Nova", logicEnv, false, 0, checkOverlaps);
 
   // Edit visualization attributes for the nova
-  G4VisAttributes* novaVisAttr = new G4VisAttributes(G4Colour(0.0, 1.0, 0.0));  // Green color
+  G4VisAttributes* novaVisAttr = new G4VisAttributes(G4Colour(0.0, 0.0, 1.0, 0.7));  // Faint blue color with some transparency
   novaVisAttr->SetVisibility(true);
   logicnova->SetVisAttributes(novaVisAttr);
+  logicWorld->SetVisAttributes(G4VisAttributes::GetInvisible());
+  logicEnv->SetVisAttributes(G4VisAttributes::GetInvisible());
 
 
   // Set NOvA detector plane as scoring volume

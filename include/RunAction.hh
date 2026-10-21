@@ -38,11 +38,13 @@ class RunAction : public G4UserRunAction
 
     void AddEdep(G4double edep);
     const std::string& GetOutputFileName() const { return fOutputFileName; }
+    const std::string& GetPrimaryCsvFileName() const { return fPrimaryCsvFileName; }
 
   private:
     G4Accumulable<G4double> fEdep = 0.;
     G4Accumulable<G4double> fEdep2 = 0.;
     std::string fOutputFileName = "/Users/tcontrer/Development/NeutronGenerator/NeutronCollimator/textgen_output.txt";
+    std::string fPrimaryCsvFileName = "/Users/tcontrer/Development/NeutronGenerator/NeutronCollimator/primary_particles.csv";
 };
 
 }  // namespace NeutronColl
