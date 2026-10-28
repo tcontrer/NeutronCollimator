@@ -103,7 +103,17 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   //
   // Tapered concrete hollow cylinder
   //
-  G4Material* concrete_mat = nist->FindOrBuildMaterial("G4_CONCRETE");
+
+  // Define the Benelex material (C_6 H_10 O_5 cellulose)
+  // Used this thesis as reference (p. 132): https://lss.fnal.gov/archive/thesis/2000/fermilab-thesis-2006-16.pdf
+  G4Element* elH = nist->FindOrBuildElement("H");
+  G4Element* elC = nist->FindOrBuildElement("C");
+  G4Element* elO = nist->FindOrBuildElement("O");
+  G4Material* benelex = new G4Material("Benelex", 1.37*g/cm3, 3);
+  benelex->AddElement(elC, 6);
+  benelex->AddElement(elH, 10);
+  benelex->AddElement(elO, 5);
+
   G4double small_inner_radius = 12.7/2. * cm;
   G4double small_outer_radius = 15.24/2. * cm;
   G4double large_inner_radius = 21.5/2. * cm;
@@ -113,7 +123,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
                                   small_inner_radius, small_outer_radius, 
                                   large_inner_radius, large_outer_radius, 
                                   cylinder_height / 2, 0 * deg, 360 * deg);
-  auto logicCylinder = new G4LogicalVolume(solidCylinder, concrete_mat, "TaperedCylinder");
+  auto logicCylinder = new G4LogicalVolume(solidCylinder, benelex, "TaperedCylinder");
   G4ThreeVector positionCylinder(cylinder_height / 2 + 1.0 * cm, 0, 0); 
   G4RotationMatrix* RotationCyl = new G4RotationMatrix();
   RotationCyl->rotateX(0*deg);
