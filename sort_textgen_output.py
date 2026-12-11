@@ -9,6 +9,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from produce_textgen import calcSetYield, calcPulseWidth
+import argparse
 
 def GetConfigInfo(nneutrons, voltage, current, rate, dutyfactor):
     """
@@ -34,7 +35,7 @@ def GetConfigInfo(nneutrons, voltage, current, rate, dutyfactor):
     
     return
 
-def sort_textgen_output(input_file, output_file):
+def sort_textgen_output(input_file, output_file, pulseWidth):
     """
     Sorts the text output from Geant4 by event ID and writes the sorted data to an output file
     for use in the NOvA TextGen simulation.
@@ -49,14 +50,21 @@ def sort_textgen_output(input_file, output_file):
     # Parse the lines into a structured format
     events = {}
     numparticles = 0
+    this_line_i = 1
     for line in lines:
+       
+        this_line_i += 1
         parts = line.strip().split(" ")
         if len(parts) < 3:
             continue
         event_id = int(parts[0])
         particle_data = parts[2:]
 
-        # print(f"Event ID: {event_id}, Particle Data: {particle_data}")
+        # Replace time with random time during pulse width (need to convert to ns)
+        #print(f"Event ID: {event_id}, Particle Data: {particle_data}")
+        particle_data[-1] = str(np.random.uniform(0, pulseWidth*1e3))
+
+        #print(f"-----Event ID: {event_id}, Particle Data: {particle_data}")
 
         if event_id not in events:
             events[event_id] = [particle_data]
@@ -77,6 +85,7 @@ def sort_textgen_output(input_file, output_file):
             f.write(f"{event_id} {len(particles)}\n")
             for particle in particles:
                 f.write(" ".join(particle) + "\n")
+    
 
 def CombinePulses(input_file, output_file, voltage, current, rate, dutyfactor):
     """
@@ -163,8 +172,19 @@ def plot_event_distribution(input_file):
 
 
 if __name__ == "__main__":
-    input_file = "textgen_output.txt"
-    #input_file = "sorted_textgen_output_nocoll.txt"
+
+    # Add argument for input file
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", help="Path to the input text file")
+    args = parser.parse_args()
+    if args.input:
+        input_file = args.input
+    else:
+        input_file = "textgen_output.txt"
+
     output_file = "sorted_textgen_output.txt"
-    sort_textgen_output(input_file, output_file)
-    plot_event_distribution(input_file)
+    rate = 4750 # Hz
+    dutyfactor = 5.0 # percent
+    pulseWidth = calcPulseWidth(rate, dutyfactor)*1e6
+    sort_textgen_output(input_file, output_file, pulseWidth)
+    #plot_event_distribution(input_file)

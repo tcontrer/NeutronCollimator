@@ -3,6 +3,11 @@
 # To be run preferably in batch, without graphics:
 # % NeutronColl run2.mac
 #
+# Set random seeds
+/control/getEnv SEED1
+/control/getEnv SEED2
+/random/setSeeds {SEED1} {SEED2}
+#
 #/run/numberOfThreads 4
 /run/initialize
 #
@@ -31,10 +36,13 @@
 # Angular distribution based on P385 data
 /control/execute ../p385_theta.mac
 #
+# Energy distribution based on Czakoj et al. 2022
+/control/execute ../neutron_energies.mac
+#
 #
 # Set number of neutrons per pulse
 # DTG yield(60 kV, 20 uA, 4750 Hz, 5% df) = 104
-/gps/number 104
+/gps/number 1
 #
 # Run a number of pulses
 /run/beamOn 1000

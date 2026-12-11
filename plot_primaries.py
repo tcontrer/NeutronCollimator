@@ -163,7 +163,7 @@ def main():
 
     momentum_magnitude = np.sqrt(px**2 + py**2 + pz**2)
     theta_rad = np.arccos(np.clip(pz / momentum_magnitude, -1.0, 1.0))
-    theta_deg = np.rad2deg(theta_rad)
+    theta_deg = 90 - np.rad2deg(theta_rad) # convert to NOvA units
 
     save_histogram(
         momentum_magnitude,
@@ -173,6 +173,7 @@ def main():
         "primary_momentum_magnitude.png",
     )
 
+    # Plot the polar-angle distribution of primary particles
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.hist(theta_deg, bins=40, color="darkorchid", edgecolor="black")
     ax.set_xlabel(r"$\theta$ [deg]")
@@ -181,6 +182,23 @@ def main():
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
     fig.savefig(PLOTS_DIR / "primary_theta_distribution.png", dpi=200)
+    plt.close(fig)
+
+
+    r = np.arange(0, 2, 0.01)
+    theta = 2 * np.pi * r
+
+    fig, ax = plt.subplots(1, 1, figsize=(5, 5), subplot_kw={'projection': 'polar'},
+                            layout='constrained')
+    #ax.plot(theta_rad, momentum_magnitude, color='teal', lw=1.5)
+    ax.hist(theta_rad, bins=40, color="teal", edgecolor="black")
+    #ax.set_rmax(2)
+    #ax.set_rticks([0.5, 1, 1.5, 2])  # Fewer radial ticks
+    ax.set_rlabel_position(-22.5)  # Move radial labels away from plotted line
+    ax.set_rscale('log')
+    ax.grid(True)
+    ax.set_title("A line plot on a polar axis", va='bottom')
+    fig.savefig(PLOTS_DIR / "primary_polar_distribution.png", dpi=200)
     plt.close(fig)
 
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))

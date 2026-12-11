@@ -105,7 +105,7 @@ def calcGeomYield(aperture):
 #--------------------------------------------------------------------------
 # Calculate the yield based on the current and voltage settings
 #--------------------------------------------------------------------------
-def calcSetYield(volt, curr):
+def calcSetYield(volt, curr, thermo=True):
     coefs = { 20 : [-2.121e7,  1.126e6, -2.099e4,  1.946e2],
               40 : [ 5.371e7, -2.960e6,  4.797e4, -9.891e1],
               60 : [ 8.056e7, -4.439e6,  7.196e4, -1.484e2]
@@ -133,8 +133,11 @@ def calcSetYield(volt, curr):
     # Magic number 77% for P385 generator
     # Scaling factor to achieve 1e8 at 90 kV and 50 uA
     # For the MP320 this would be 91% (1e8 at 80 kV and 60 uA)
-    return setYield*0.771
-    
+    if thermo:
+        return setYield*0.771
+    else:
+        return setYield
+
 #--------------------------------------------------------------------------
 # Calculate pulse width 
 #--------------------------------------------------------------------------
@@ -713,10 +716,41 @@ def CreateFCLsPerTextgenFile(args=None, filenames=None):
 
     return fcls
 
+def PlotRemetti_vs_Thermo_yield():
+    """ 
+    Plot the yield vs voltage for Remetti data given in calcSetYield compared to the 
+    estimated Thermo yield using the Thermo estimate at 90 kV and 60 uA as a reference point. 
+    """
+
+    voltages = np.arange(40, 80, 1)
+    currents = [20, 40, 60]
+    thermo_yield_90kV_60uA = 1e8 # Given in Thermofisher P385 manual for 90 kV and 50 uA
+    thermo_to_remetti_ratio = thermo_yield_90kV_60uA / calcSetYield(90, 50, thermo=False)
+    print(f"Thermo to Remetti ratio at 90 kV and 60 uA: {thermo_to_remetti_ratio:.4f}")
+
+    colors = ['blue', 'orange', 'green']
+    plt.figure(figsize=(10, 6))
+    for i, curr in enumerate(currents):
+        plt.plot(voltages, [calcSetYield(v, curr, thermo=False) for v in voltages], '-', label=f'Remetti Data (Current: {curr} uA)', color=colors[i])
+        plt.plot(voltages, [calcSetYield(v, curr, thermo=True) for v in voltages], '--', label=f'Thermo Estimate (Current: {curr} uA)', color=colors[i])
+
+    # Increase the size of text in the plot
+    plt.xticks(fontsize=12)
+    plt.yticks(fontsize=12)
+    plt.title('Yield vs Voltage: Remetti Data vs Thermo Estimate', fontsize=14, fontweight='bold')
+    plt.xlabel('Voltage (kV)', fontsize=12)
+    plt.ylabel('Yield (n/s)', fontsize=12)
+    #plt.yscale('log')
+    plt.grid(True)
+    plt.legend(fontsize=12)
+    plt.tight_layout()
+    plt.savefig('yield_comparison_remetti_thermo.png', dpi=300)
+
 def main():
     args = parse_args()
     #ProduceTextgenFile(args)
-    CreateFCLsPerTextgenFile(args)
+    #CreateFCLsPerTextgenFile(args)
+    PlotRemetti_vs_Thermo_yield()
 
 
 if __name__ == '__main__':

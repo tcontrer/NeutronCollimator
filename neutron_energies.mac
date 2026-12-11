@@ -1,0 +1,67 @@
+# Neutron source with energy spectrum from Czakoj et al. 2022
+# Weights = flux density summed over each bin
+# (per-0.1 MeV value x bin width / 0.1 MeV for the coarse bins)
+
+/gps/ene/type User
+/gps/hist/type energy
+
+# First point = lower edge of the first bin (its weight is ignored)
+/gps/hist/point 0.9   0
+# Fine bins, 0.1 MeV
+/gps/hist/point 1.0   12
+/gps/hist/point 1.1   11
+/gps/hist/point 1.2   20
+/gps/hist/point 1.3   27
+/gps/hist/point 1.4   34
+/gps/hist/point 1.5   37
+/gps/hist/point 1.6   30
+/gps/hist/point 1.7   22
+/gps/hist/point 1.8   15
+/gps/hist/point 1.9   14
+/gps/hist/point 2.0   20
+/gps/hist/point 2.1   22
+/gps/hist/point 2.2   18
+/gps/hist/point 2.3   16
+/gps/hist/point 2.4   24
+/gps/hist/point 2.5   31
+/gps/hist/point 2.6   22
+/gps/hist/point 2.7   10
+/gps/hist/point 2.8   9
+/gps/hist/point 2.9   8
+/gps/hist/point 3.0   7
+# Coarse bins (1 MeV = 10 x per-0.1 MeV value)
+/gps/hist/point 4.0   60
+/gps/hist/point 5.0   45
+/gps/hist/point 6.0   35
+/gps/hist/point 7.0   30
+/gps/hist/point 8.0   25
+/gps/hist/point 9.0   20
+/gps/hist/point 10.0  15
+/gps/hist/point 11.0  12
+/gps/hist/point 12.0  15
+# 0.5 MeV bins (5 x per-0.1 MeV value)
+/gps/hist/point 12.5  12.5
+/gps/hist/point 13.0  25
+# Fine bins, 0.1 MeV (14 MeV peak)
+/gps/hist/point 13.1  9
+/gps/hist/point 13.2  12
+/gps/hist/point 13.3  18
+/gps/hist/point 13.4  25
+/gps/hist/point 13.5  32
+/gps/hist/point 13.6  45
+/gps/hist/point 13.7  68
+/gps/hist/point 13.8  100
+/gps/hist/point 13.9  118
+/gps/hist/point 14.0  138
+/gps/hist/point 14.1  100
+/gps/hist/point 14.2  62
+/gps/hist/point 14.3  40
+/gps/hist/point 14.4  20
+/gps/hist/point 14.5  10
+/gps/hist/point 14.6  7
+/gps/hist/point 14.7  10
+/gps/hist/point 14.8  8
+/gps/hist/point 14.9  4
+/gps/hist/point 15.0  2
+/gps/hist/point 15.1  1.5
+/gps/hist/point 15.2  0.5
