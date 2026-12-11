@@ -17,6 +17,7 @@
 #include "G4ParticleTable.hh"
 #include "G4AccumulableManager.hh"
 #include <fstream>
+#include "G4SystemOfUnits.hh"
 
 namespace NeutronColl
 {
@@ -59,13 +60,13 @@ void EventAction::EndOfEventAction(const G4Event* evt)
 
       outfile << evt->GetEventID() << " " << numParticlesInEvent << " "
               << "1 " << fParticleIDs[i] << " 0 0 0 0 " // Status, PDG ID, Mother IDs, Daughter IDs
-              << fMomenta[i].x() << " " << fMomenta[i].y() << " " << fMomenta[i].z() << " "
-              << fEnergies[i] << " " << particle_mass << " "
-              << fPositions[i].x() << " " << fPositions[i].y() << " " << fPositions[i].z() << " 0" << std::endl;
-      std::cout << "1 " << fParticleIDs[i] << " 0 0 0 0 " // Status, PDG ID, Mother IDs, Daughter IDs
-              << fMomenta[i].x() << " " << fMomenta[i].y() << " " << fMomenta[i].z() << " "
-              << fEnergies[i] << " " << particle_mass << " "
-              << fPositions[i].x() << " " << fPositions[i].y() << " " << fPositions[i].z() << " 0" << std::endl;
+              << fMomenta[i].x() / (GeV / CLHEP::c_light) << " " << fMomenta[i].y() / (GeV / CLHEP::c_light) << " " << fMomenta[i].z() / (GeV / CLHEP::c_light) << " "
+              << fEnergies[i] / GeV << " " << particle_mass / GeV << " "
+              << fPositions[i].x() / cm << " " << fPositions[i].y() / cm << " " << fPositions[i].z() / cm << " 0" << std::endl;
+      //std::cout << "1 " << fParticleIDs[i] << " 0 0 0 0 " // Status, PDG ID, Mother IDs, Daughter IDs
+      //        << fMomenta[i].x() / (GeV / CLHEP::c_light) << " " << fMomenta[i].y() / (GeV / CLHEP::c_light) << " " << fMomenta[i].z() / (GeV / CLHEP::c_light) << " "
+      //        << fEnergies[i] / GeV << " " << particle_mass / GeV << " "
+      //        << fPositions[i].x() / cm << " " << fPositions[i].y() / cm << " " << fPositions[i].z() / cm << " 0" << std::endl;
     }
   }
   outfile.close();
