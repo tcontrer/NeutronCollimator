@@ -34,7 +34,8 @@
 #/gps/ene/max 14.8 MeV
 #
 # Angular distribution based on P385 data
-/control/execute ../p385_theta.mac
+#/control/execute ../p385_theta.mac
+/control/execute ../MP320_theta.mac
 #
 # Energy distribution based on Czakoj et al. 2022
 /control/execute ../neutron_energies.mac
@@ -42,7 +43,7 @@
 #
 # Set number of neutrons per pulse
 # DTG yield(60 kV, 20 uA, 4750 Hz, 5% df) = 104
-/gps/number 1
+/gps/number 104
 #
 # Run a number of pulses
 /run/beamOn 1000

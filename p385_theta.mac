@@ -3,7 +3,7 @@
 # Set rotation so theta=0 is xy plane
 /gps/ang/rot1 0 0 1
 /gps/ang/rot2 0 1 0
-# Data from ???
+# DATA NOT VERIFIED!!! (got from Andrew S., p385_thea.mac)
 /gps/hist/point 0.034907 21.791118
 /gps/hist/point 0.069813 66.183228
 /gps/hist/point 0.104720 110.389493
